@@ -8,6 +8,7 @@ const RECIPES = [
   desc: "찬밥에 간 마와 달걀을 넣어 15분 만에 끓이는 부드러운 아침 죽. 잘게 썬 마가 씹혀서 심심하지 않아요.",
   prep: 5, cook: 10, servings: 3,
   main: ["마", "밥", "달걀", "쪽파"],
+  photo: "img/ma-egg-juk.jpg",
   ingredients: [
     {name:"마 (장마 또는 참마)", amt:250, unit:"g"},
     {name:"밥 (찬밥도 좋아요, 약 400g)", amt:2, unit:"공기"},
