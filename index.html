@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리집 레시피 상자</title>
+<meta name="description" content="집에서 만든 요리를 모아 둔 레시피 앱">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#dcecc9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f2b1b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="레시피 상자">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link crossorigin href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121612);--ink:light-dark(#1d221c,#e9eee6);--mute:light-dark(#5d675a,#a3ad9f);
+--leaf:light-dark(#dcecc9,#1f2b1b);--leaf2:light-dark(#b9d89a,#2f4228);--card:light-dark(#ffffff,#1a2018);
+--line:light-dark(#d8e2cf,#2c3528);--red:light-dark(#c8341f,#ff7a5c);--on:light-dark(#ffffff,#2a0d06);--redbg:light-dark(#fbe3dd,#3a1d16);
+--safe:env(safe-area-inset-bottom,0px);--tab:62px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+h1,h2,h3,.jua{font-family:"Jua",sans-serif;font-weight:400;text-wrap:balance}
+p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px}
+.top{background:var(--leaf);padding-block:calc(18px + env(safe-area-inset-top,0px)) 16px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+h1{font-size:30px}
+.sub{color:var(--mute);font-size:15px;margin-top:4px}
+main .body{padding-block:16px}
+.search{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--card);border:2px solid var(--leaf2);border-radius:14px;padding:4px 4px 4px 12px}
+.search:focus-within{border-color:var(--red)}
+.search input{flex:1;border:0;background:none;font-size:16px;min-height:44px;outline:none}
+.search svg{color:var(--mute)}
+.soft{border:0;background:var(--leaf);border-radius:10px;min-height:44px;padding:0 14px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips:empty{display:none}
+.chip{border:1.5px solid var(--leaf2);background:var(--card);border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
+.chip .n{color:var(--mute);font-size:13px;margin-left:4px}.chip b{color:var(--red);margin-right:4px}
+#sugg .chip{border-style:dashed}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
+.status{font-size:14px;color:var(--mute);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{position:relative;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px}
+.card:active{background:var(--leaf)}
+.card h3{font-size:21px;padding-right:40px;margin-bottom:8px}
+.open{border:0;background:none;padding:0;text-align:left;font:inherit;line-height:inherit}
+.open::after{content:"";position:absolute;inset:0;border-radius:16px}
+.open:focus-visible{outline:none}.open:focus-visible::after{outline:3px solid var(--red)}
+.fav{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;color:var(--mute);border-radius:50%;flex:none}
+.fav[aria-pressed=true]{color:var(--red)}.fav[aria-pressed=true] svg{fill:currentColor}
+.card .fav{position:absolute;top:5px;right:6px;z-index:1}
+.ph{display:block;width:100%;height:120px;border-radius:12px;overflow:hidden;margin-bottom:10px;background:var(--leaf)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .ph{height:190px;max-width:480px;margin:10px 0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mute);margin-bottom:10px}
+.meta b{color:var(--red)}
+.ing{display:flex;flex-wrap:wrap;gap:6px}
+.ing span{font-size:13px;background:var(--leaf);border-radius:6px;padding:3px 8px}
+.ing .hit{background:var(--redbg);color:var(--red);font-weight:700}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px 20px;text-align:center;color:var(--mute)}
+.empty .jua{font-size:21px;color:var(--ink);margin-bottom:6px}
+.back{border:0;background:none;color:var(--red);min-height:44px;padding:0;font-weight:700;display:flex;align-items:center;gap:2px}
+h2{font-size:30px;margin:4px 0 8px}
+.desc{color:var(--mute);max-width:62ch}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.times div{background:var(--card);border-radius:12px;padding:8px 12px}
+.times small{display:block;font-size:13px;color:var(--mute)}
+.times strong{font-weight:400;font-size:21px;font-family:"Jua",sans-serif;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+.sec{font-size:22px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--leaf2);background:var(--card);font-size:20px}
+.qty output{font-weight:700;min-width:3.6em;text-align:center}
+.list li{border-bottom:1px solid var(--line);display:flex;align-items:center}
+.list label{flex:1;display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 0;cursor:pointer}
+.list input{width:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
+.amt{margin-left:auto;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+.list input:checked~span{text-decoration:line-through;opacity:.5}
+.del{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;color:var(--mute);margin-right:-10px}.del svg{width:18px;height:18px}
+.main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--red);color:var(--on);font-size:18px;font-weight:700;padding:0 18px}
+.line{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:1.5px solid var(--leaf2);border-radius:14px;background:var(--card);font-weight:700;padding:0 14px;margin-top:12px}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}
+.steps{counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding-bottom:18px}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--red);color:var(--on);display:grid;place-items:center;font-weight:700}
+.steps h4{margin:5px 0 4px;font-size:17px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.steps em{font-style:normal;font-weight:500;font-size:14px;color:var(--red);white-space:nowrap}
+.note{background:var(--leaf);border-radius:14px;padding:14px 16px;font-size:15px}
+.blog{margin-top:20px;padding:16px;border:1.5px solid var(--leaf2);border-radius:14px}
+.blog p{font-size:14px;color:var(--mute);margin:4px 0 0}
+.blog textarea{width:100%;min-height:220px;margin-top:12px;font:16px/1.6 inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.group{margin-bottom:22px}.group h3{font-size:19px;margin-bottom:2px}
+/* 아래 고정 메뉴 */
+#dock{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:0 auto}
+#tabs a{height:var(--tab);display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;color:var(--mute);text-decoration:none;position:relative}
+#tabs a[aria-current]{color:var(--red);font-weight:700}
+#badge{position:absolute;top:6px;left:calc(50% + 8px);background:var(--red);color:var(--on);border-radius:9px;min-width:18px;height:18px;padding:0 5px;font-size:12px;line-height:18px;text-align:center;font-weight:700}
+#cta{padding:10px 16px;max-width:560px;margin:0 auto}
+#timers:not(:empty){background:var(--ink);color:var(--bg)}
+.tm{display:flex;align-items:center;gap:4px;max-width:1000px;margin:0 auto;padding:4px 8px 4px 16px;min-height:52px}
+.tm span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.tm b{font:400 24px "Jua",sans-serif;font-variant-numeric:tabular-nums;margin-right:6px}
+.tm button{border:0;background:none;min-width:44px;min-height:44px;font-weight:700;padding:0 8px;white-space:nowrap}
+.tm.end{background:var(--red);color:var(--on)}
+#toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe) + 80px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;z-index:9;font-size:15px;width:max-content;max-width:calc(100% - 32px)}
+/* 요리 모드 */
+.cook{position:fixed;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column}
+.cook header{background:var(--leaf);padding:calc(6px + env(safe-area-inset-top,0px)) 8px 10px 16px}
+.cook header .jua{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{display:flex;gap:4px;padding-right:8px}.bar i{flex:1;height:5px;border-radius:3px;background:var(--leaf2)}.bar i.on{background:var(--red)}
+#deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar{display:none}
+#deck section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:20px 20px 28px}
+#deck section>*{max-width:640px;margin-inline:auto}
+#deck .k{color:var(--red);font-weight:700}
+#deck h2{font-size:32px;margin-bottom:14px}
+#deck p.t{font-size:21px;line-height:1.65;margin-bottom:18px}
+.need{border-top:1px solid var(--line);margin-bottom:18px}.need li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:17px}.need .amt{color:var(--red);font-weight:700}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;padding:10px 16px;max-width:680px;margin:0 auto;width:100%}
+.nav .line{margin:0;min-height:56px}.nav .main{min-height:56px}
+body.cooking #tabs{display:none}body.cooking{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.tm.end{animation:p 1s infinite alternate}@keyframes p{to{opacity:.75}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="dock">
+  <div id="timers" aria-live="off"></div>
+  <div id="cta" hidden></div>
+  <nav id="tabs" aria-label="메뉴">
+    <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 5h18v4H3zM10 13h4"/></svg>레시피</a>
+    <a href="#fav" data-tab="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.1 12 20 12 20z"/></svg>즐겨찾기</a>
+    <a href="#shop" data-tab="shop"><svg viewBox="0 0 24 24"><path d="M3 4h2.5l2 11h10.5l2-8H6.2"/><circle cx="9" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg>장보기<span id="badge" hidden></span></a>
+  </nav>
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="recipes.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const app = $('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => { const w = Math.floor(n + 1e-9), f = n - w, F = [[.25,'1/4'],[1/3,'1/3'],[.5,'1/2'],[2/3,'2/3'],[.75,'3/4']].find(([v]) => Math.abs(f - v) < .02);
+  if (f < .02) return String(w); if (F) return (w ? w + ' ' : '') + F[1]; const r = Math.round(n*10)/10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
+const minTxt = m => m >= 60 ? `${Math.floor(m/60)}시간${m%60 ? ' '+m%60+'분' : ''}` : `${m}분`;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const I = {
+  back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.1 12 20 12 20z"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  find: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
+};
+let toastT;
+const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 2600); };
+const byId = id => RECIPES.find(r => r.id === id);
+
+/* 화면 상태 (ticks: 준비한 재료 체크, scale: 인분, step: 요리 모드 단계) */
+let state = { q: '', picked: load('rb-picked', []), scale: {}, ticks: {}, step: {} };
+const picked = () => state.picked;
+const savePicked = () => store('rb-picked', state.picked);
+const k = r => (state.scale[r.id] || r.servings) / r.servings;
+const amt = (i, r) => { const n = i.amt * k(r); return `${/^(g|ml)$/.test(i.unit) && n >= 10 ? Math.round(n) : fmt(n)} ${i.unit}`; };
+
+/* 즐겨찾기·장보기는 이 휴대폰에만 저장된다 */
+const data = { favs: load('rb-favs', {}), shop: load('rb-shop', {}) };
+const put = (col, id, v) => { v ? data[col][id] = v : delete data[col][id]; store('rb-' + col, data[col]); changed(col); };
+
+/* 재료 검색 */
+const cleanIng = n => n.replace(/^[^:]*:\s*/, '').replace(/\s*\(.*?\)/g, '').split(/·| 또는 |,/).map(s => s.trim()).filter(s => s && s.length <= 10);
+const hay = r => [r.title, r.category, ...r.main, ...r.ingredients.map(i => i.name)].join(' ');
+const words = () => state.q.trim().split(/[\s,]+/).filter(Boolean);
+const matches = r => { const h = hay(r); return [...words(), ...picked()].every(w => h.includes(w)); };
+const isHit = name => [...words(), ...picked()].some(t => name.includes(t));
+const suggest = () => {
+  const q = words().pop(); if (!q) return [];
+  const set = new Set(RECIPES.flatMap(r => [...r.main, ...r.ingredients.flatMap(i => cleanIng(i.name))]));
+  return [...set].filter(t => t.includes(q) && !picked().includes(t)).map(t => [t, RECIPES.filter(r => hay(r).includes(t)).length])
+    .sort((a,b) => (b[0].startsWith(q) - a[0].startsWith(q)) || b[1]-a[1] || a[0].length-b[0].length || a[0].localeCompare(b[0], 'ko')).slice(0, 8);
+};
+const pick = t => { state.picked = [...picked(), t]; state.q = words().slice(0, -1).join(' '); $('q').value = state.q; $('q').focus(); savePicked(); update(); };
+
+/* 단계에 쓰는 재료 찾기: 한 글자 재료(물, 김, 마)는 낱말로 떨어져 있을 때만 */
+const inText = (w, t) => w.length > 1 ? t.includes(w) : new RegExp(`(^|[\\s,(·])${w}(?=[\\s,.)을를이가은는과와의도로에]|$)`).test(t);
+const needs = (r, st) => { const t = st.t + ' ' + st.d;
+  return r.ingredients.filter(i => cleanIng(i.name).some(w => inText(w, t)) || r.main.some(m => { const n = i.name.replace(/\s*\(.*/, '').replace(/^[^:]*:\s*/, '');
+    return n.endsWith(m) ? inText(m, t) : n.split(' ').includes(m) && new RegExp(`(^|[\\s,(·])${m}(?=[\\s,.)을를이가은는과와의도로에]|$)`).test(t); })); };
+
+const blogText = r => {
+  const L = [r.title, '', r.desc, '', `⏱ 총 약 ${minTxt(r.prep + r.cook)} (재료 손질 ${minTxt(r.prep)} + 조리 ${minTxt(r.cook)}) · ${r.servings}인분`, '', '[재료]'];
+  r.ingredients.forEach(i => L.push(`· ${i.name} ${fmt(i.amt)}${i.unit}`));
+  L.push('', '[만드는 법]');
+  r.steps.forEach((st, n) => L.push(`${n + 1}. ${st.t}${st.min ? ` (약 ${minTxt(st.min)})` : ''}`, `   ${st.d}`));
+  if (r.note) L.push('', `💡 팁: ${r.note}`);
+  const tags = [...new Set([...r.main.map(m => m + '요리'), r.category.replace(/\s/g, ''), '간단요리', '집밥레시피'])];
+  L.push('', tags.map(t => '#' + t).join(' '));
+  return L.join('\n');
+};
+
+/* 화면 그리기 */
+const photo = r => r.photo ? `<span class="ph"><img src="${esc(r.photo)}" alt="${esc(r.title)} 완성 사진" loading="lazy"></span>` : '';
+const favBtn = r => `<button class="fav" data-fav="${esc(r.id)}" aria-pressed="${!!data.favs[r.id]}" aria-label="${esc(r.title)} 즐겨찾기">${I.heart}</button>`;
+const card = r => {
+  const tags = [...new Set([...r.main, ...r.ingredients.filter(i => isHit(i.name)).map(i => i.name.replace(/\s*\(.*\)/, ''))])];
+  return `<article class="card"><h3><button class="open" data-open="${esc(r.id)}">${esc(r.title)}</button></h3>${favBtn(r)}${photo(r)}
+  <div class="meta"><b>${minTxt(r.prep + r.cook)}</b><span>${esc(r.category)}</span><span>${r.servings}인분</span></div>
+  <div class="ing">${tags.map(t => `<span class="${isHit(t) ? 'hit' : ''}">${esc(t)}</span>`).join('')}</div></article>`; };
+const sorted = () => RECIPES.map((r, n) => [r, n]).sort((a, b) => b[0].added.localeCompare(a[0].added) || a[1] - b[1]).map(x => x[0]);
+
+function homeView() {
+  app.innerHTML = `<div class="top"><div class="wrap">
+    <div class="head"><h1>우리집 레시피 상자</h1><button class="soft" id="inst" hidden>앱 설치</button></div>
+    <div class="search">${I.find}<input id="q" type="search" enterkeyhint="search" placeholder="있는 재료 입력 (예: 양배, 돼지)" autocomplete="off" aria-label="재료 검색"><button class="soft" id="clr" hidden>초기화</button></div>
+    <div class="chips" id="sugg" aria-label="관련 재료"></div><div class="chips" id="chips" aria-label="고른 재료"></div>
+  </div></div><div class="wrap body" id="res"></div>`;
+  $('q').value = state.q; showInst(); update();
+}
+function update() {
+  const list = sorted().filter(matches), on = state.q.trim() || picked().length;
+  $('clr').hidden = !on;
+  $('sugg').innerHTML = suggest().map(([n, c]) => `<button class="chip" data-add="${esc(n)}"><b>+</b>${esc(n)}<span class="n">${c}</span></button>`).join('');
+  $('chips').innerHTML = picked().map(n => `<button class="chip" data-chip="${esc(n)}" aria-pressed="true" aria-label="${esc(n)} 빼기">${esc(n)} ✕</button>`).join('');
+  $('res').innerHTML = `<p class="status">${on ? `조건에 맞는 레시피 ${list.length}개` : `전체 레시피 ${list.length}개, 최근 추가순`}</p>` +
+    (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty"><p class="jua">이 조합의 레시피가 아직 없어요</p>Claude에게 “${esc([...picked(), state.q.trim()].filter(Boolean).join(', '))}로 요리 만들어줘”라고 해 보세요.</div>`);
+}
+function favView() {
+  const list = sorted().filter(r => data.favs[r.id]);
+  app.innerHTML = `<div class="top"><div class="wrap"><div class="head"><h1>즐겨찾기</h1></div></div></div><div class="wrap body">` +
+    (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty"><p class="jua">아직 비어 있어요</p>레시피의 하트를 누르면 여기에 모여요.</div>`) + `</div>`;
+}
+function shopView() {
+  app.innerHTML = `<div class="top"><div class="wrap"><div class="head"><h1>장보기</h1></div>
+    <form class="search" id="addf"><input id="item" placeholder="살 것 직접 추가 (예: 우유)" autocomplete="off" enterkeyhint="done" aria-label="살 것 추가"><button class="soft">추가</button></form></div></div>
+    <div class="wrap body" id="shopl"></div>`;
+  shopList();
+}
+function shopList() {
+  const all = Object.entries(data.shop).sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || a[0].localeCompare(b[0], 'en', {numeric: true}));
+  const groups = {}; all.forEach(e => (groups[e[1].from || ''] ??= []).push(e));
+  const done = all.filter(e => e[1].done).length;
+  $('shopl').innerHTML = all.length ? Object.entries(groups).map(([g, es]) => `<div class="group"><h3>${esc(g || '직접 추가')}</h3><ul class="list">${es.map(([id, v]) =>
+    `<li><label><input type="checkbox" data-buy="${esc(id)}" ${v.done ? 'checked' : ''}><span>${esc(v.name)}</span><span class="amt">${esc(v.amt || '')}</span></label><button class="del" data-del="${esc(id)}" aria-label="${esc(v.name)} 지우기">${I.x}</button></li>`).join('')}</ul></div>`).join('') +
+    (done ? `<button class="line" data-clean>산 것 ${done}개 지우기</button>` : '')
+    : `<div class="empty"><p class="jua">살 것이 없어요</p>레시피에서 “장보기에 담기”를 누르면 재료가 여기로 와요.</div>`;
+}
+function detailView(r) {
+  const s = state.scale[r.id] || r.servings, tk = state.ticks[r.id] || {};
+  app.innerHTML = `<div class="top"><div class="wrap">
+    <div class="head"><button class="back" data-back>${I.back}뒤로</button>${favBtn(r)}</div>
+    <h2>${esc(r.title)}</h2>${r.photo ? `<div class="hero">${photo(r)}</div>` : ''}<p class="desc">${esc(r.desc)}</p>
+    <div class="times"><div><small>재료 손질</small><strong>${minTxt(r.prep)}</strong></div><div><small>조리</small><strong>${minTxt(r.cook)}</strong></div><div><small>모두</small><strong>${minTxt(r.prep + r.cook)}</strong></div></div>
+  </div></div><div class="wrap body cols"><div>
+    <div class="row"><h3 class="sec" style="margin:0">재료</h3><div class="qty"><button data-q="-1" aria-label="인분 줄이기">−</button><output>${s}인분</output><button data-q="1" aria-label="인분 늘리기">+</button></div></div>
+    <ul class="list">${r.ingredients.map((i, n) => `<li><label><input type="checkbox" data-tick="${n}" ${tk[n] ? 'checked' : ''}><span>${esc(i.name)}</span><span class="amt">${esc(amt(i, r))}</span></label></li>`).join('')}</ul>
+    <button class="line" data-shop="${esc(r.id)}">장보기에 담기</button><p class="hint">집에 있는 재료를 체크하면 나머지만 담겨요.</p>
+  </div><div>
+    <h3 class="sec">만드는 법</h3>
+    <ol class="steps">${r.steps.map(st => `<li><div><h4>${esc(st.t)}${st.min ? `<em>약 ${minTxt(st.min)}</em>` : ''}</h4><p>${esc(st.d)}</p></div></li>`).join('')}</ol>
+    ${r.note ? `<div class="note"><b>팁</b> ${esc(r.note)}</div>` : ''}
+    <div class="blog"><h4>네이버 블로그에 올리기</h4><p>글을 복사해서 블로그 본문에 붙여넣으세요.${r.photo ? ' 완성 사진은 따로 추가해 주세요.' : ''}</p>
+    <button class="line" data-blog="${esc(r.id)}">블로그용 글 복사</button><div id="blogbox"></div></div>
+  </div></div>`;
+}
+function cookView(r) {
+  const N = r.steps.length;
+  app.innerHTML = `<div class="cook"><header><div class="row"><span class="jua">${esc(r.title)}</span><button class="del" style="margin:0" data-back aria-label="요리 모드 닫기">${I.x}</button></div>
+    <div class="bar">${r.steps.map(() => '<i></i>').join('')}</div></header>
+    <div id="deck" tabindex="0" aria-label="조리 단계">${r.steps.map((st, n) => { const nd = needs(r, st); return `<section><div class="k">${n + 1} / ${N} 단계</div><h2>${esc(st.t)}</h2><p class="t">${esc(st.d)}</p>
+      ${nd.length ? `<ul class="need">${nd.map(i => `<li><span>${esc(i.name)}</span><span class="amt">${esc(amt(i, r))}</span></li>`).join('')}</ul>` : ''}
+      ${st.min ? `<button class="line" data-timer="${n}">${I.clock}${minTxt(st.min)} 타이머 시작</button>` : ''}</section>`; }).join('')}</div>
+    <div class="nav"><button class="line" id="prev">이전</button><button class="main" id="next">다음</button></div><div id="gap"></div></div>`;
+  const deck = $('deck'), at = Math.min(state.step[r.id] || 0, N - 1);
+  const mark = n => { state.step[r.id] = n; document.querySelectorAll('.bar i').forEach((b, i) => b.classList.toggle('on', i <= n)); $('prev').disabled = !n; $('prev').style.opacity = n ? 1 : .4; $('next').textContent = n === N - 1 ? '요리 완성' : '다음'; };
+  const go = n => { const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; deck.scrollTo({left: n * deck.clientWidth, behavior: calm ? 'auto' : 'smooth'}); };
+  deck.scrollLeft = at * deck.clientWidth; mark(at);
+  deck.addEventListener('scroll', () => { const n = Math.round(deck.scrollLeft / deck.clientWidth); if (n !== state.step[r.id]) mark(n); });
+  $('prev').onclick = () => go(state.step[r.id] - 1);
+  $('next').onclick = () => { if (state.step[r.id] === N - 1) { state.step[r.id] = 0; toast('맛있게 드세요!'); back(); } else go(state.step[r.id] + 1); };
+  deck.onkeydown = e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(N - 1, state.step[r.id] + 1)); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, state.step[r.id] - 1)); } };
+  dockGap();
+}
+
+/* 요리하는 동안 화면 켜 두기 (휴대폰이 허용할 때만) */
+let lock = null;
+const awake = async on => { try { if (on && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); if (!cooking()) lock?.release(); } else if (!on && lock) { await lock.release(); } } catch (e) { lock = null; } };
+const cooking = () => location.hash.startsWith('#c-');
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (cooking()) awake(true); } });
+
+/* 타이머: 끝나는 시각을 저장해서 다른 화면에 가도 계속 간다 */
+let timers = load('rb-timers', []).filter(t => t.end > Date.now() - 6e5), ac = null, lastBeep = 0;
+const saveT = () => store('rb-timers', timers);
+const sound = () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} };
+const beep = () => { try { navigator.vibrate?.([300, 150, 300]); } catch (e) {} if (!ac) return;
+  for (const d of [0, .25, .5]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.35, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d + .2); o.connect(g).connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .22); } };
+const left = t => { const s = Math.max(0, Math.ceil((t.end - Date.now()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function drawTimers() {
+  $('timers').innerHTML = timers.map((t, n) => `<div class="tm" data-n="${n}"><span>${esc(t.name)}</span><b>${left(t)}</b><button data-more="${n}">+1분</button><button data-stop="${n}">끄기</button></div>`).join('');
+  document.body.classList.toggle('timing', timers.length > 0); tick(); dockGap();
+}
+function tick() {
+  let ring = false;
+  document.querySelectorAll('.tm').forEach(el => { const t = timers[el.dataset.n]; if (!t) return; const end = t.end <= Date.now(); el.querySelector('b').textContent = end ? '다 됐어요' : left(t); el.classList.toggle('end', end); ring ||= end && Date.now() - t.end < 6e4; });
+  if (ring && Date.now() - lastBeep > 2500) { lastBeep = Date.now(); beep(); }
+}
+setInterval(tick, 500);
+const dockGap = () => { const g = $('gap'); if (g) g.style.height = $('dock').offsetHeight + 'px'; app.style.paddingBottom = $('dock').offsetHeight + 24 + 'px'; };
+
+/* 화면 이동 */
+let last = null, depth = 0;
+const cur = () => { const h = location.hash.slice(1); return byId(h.slice(2)) && /^[rc]-/.test(h) ? [h[0], byId(h.slice(2))] : [h === 'fav' || h === 'shop' ? h : 'home']; };
+const pos = {};
+const back = () => { const [v, r] = cur(); if (depth > 0) history.back(); else location.replace(v === 'c' ? '#r-' + r.id : '#home'); };
+function route() {
+  const h = location.hash, [v, r] = cur();
+  document.body.classList.toggle('cooking', v === 'c');
+  ({home: homeView, fav: favView, shop: shopView, r: detailView, c: cookView})[v](r);
+  $('cta').hidden = v !== 'r';
+  if (v === 'r') $('cta').innerHTML = `<button class="main" data-cook="${esc(r.id)}">요리 시작</button>`;
+  document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === (v === 'r' ? 'home' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (h !== last) { scrollTo(0, pos[h] || 0); last = h; }
+  awake(v === 'c'); badge(); dockGap();
+}
+const go = h => { pos[location.hash] = scrollY; depth++; location.hash = h; };
+addEventListener('hashchange', route);
+const badge = () => { const n = Object.values(data.shop).filter(v => !v.done).length; $('badge').hidden = !n; $('badge').textContent = n; };
+function changed(col) {
+  const [v] = cur(); badge();
+  if (col === 'shop' && v === 'shop' && $('shopl')) shopList();
+  if (col === 'favs') { if (v === 'fav') favView(); else document.querySelectorAll('[data-fav]').forEach(b => b.setAttribute('aria-pressed', !!data.favs[b.dataset.fav])); }
+}
+
+/* 누르기 */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,#tabs a'); if (!t) return; const d = t.dataset, [, r] = cur();
+  if (d.tab) { e.preventDefault(); if (location.hash !== '#' + d.tab) { pos['#' + d.tab] = 0; go(d.tab); } else scrollTo(0, 0); }
+  else if (d.fav) put('favs', d.fav, data.favs[d.fav] ? null : {at: Date.now()});
+  else if (d.open) go('r-' + d.open);
+  else if (d.cook) { sound(); go('c-' + d.cook); }
+  else if ('back' in d) back();
+  else if (d.add) pick(d.add);
+  else if (d.chip) { state.picked = picked().filter(x => x !== d.chip); savePicked(); update(); }
+  else if (t.id === 'inst') { ask?.prompt(); ask = null; showInst(); }
+  else if (t.id === 'clr') { state.q = ''; state.picked = []; savePicked(); $('q').value = ''; update(); }
+  else if (d.q) { state.scale[r.id] = Math.max(1, Math.min(20, (state.scale[r.id] || r.servings) + Number(d.q))); detailView(r); app.querySelector(`[data-q="${d.q}"]`).focus(); }
+  else if (d.shop) {
+    const tk = state.ticks[r.id] || {}, now = Date.now(); let n = 0;
+    r.ingredients.forEach((i, x) => { if (tk[x] || cleanIng(i.name).every(w => /^(물|찬물|면수|얼음물|찬물.*|.*국물)$/.test(w))) return; n++; put('shop', r.id + '-' + x, {name: i.name, amt: amt(i, r), from: r.title, at: now, done: false}); });
+    toast(n ? `재료 ${n}개를 장보기에 담았어요` : '담을 재료가 없어요');
+  }
+  else if (d.del) put('shop', d.del, null);
+  else if ('clean' in d) Object.entries(data.shop).forEach(([id, v]) => v.done && put('shop', id, null));
+  else if (d.timer) { sound(); const st = r.steps[d.timer]; timers.push({name: st.t, end: Date.now() + st.min * 6e4}); saveT(); drawTimers(); toast('타이머를 시작했어요. 화면을 끄면 소리가 안 날 수 있어요.'); }
+  else if (d.more) { sound(); const x = timers[d.more]; x.end = Math.max(x.end, Date.now()) + 6e4; saveT(); drawTimers(); }
+  else if (d.stop) { timers.splice(d.stop, 1); saveT(); drawTimers(); }
+  else if (d.blog) {
+    const txt = blogText(byId(d.blog));
+    const manual = () => { $('blogbox').innerHTML = '<textarea id="blogta" aria-label="블로그용 글"></textarea>'; $('blogta').value = txt; $('blogta').select(); toast('아래 글을 길게 눌러 복사해 주세요'); };
+    try { navigator.clipboard.writeText(txt).then(() => toast('복사했어요. 블로그 본문에 붙여넣으세요.'), manual); } catch (x) { manual(); }
+  }
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset, [, r] = cur();
+  if (d.tick) (state.ticks[r.id] ??= {})[d.tick] = e.target.checked;
+  if (d.buy && data.shop[d.buy]) put('shop', d.buy, {...data.shop[d.buy], done: e.target.checked});
+});
+app.addEventListener('input', e => { if (e.target.id === 'q') { state.q = e.target.value; update(); } });
+app.addEventListener('keydown', e => { if (e.target.id !== 'q' || e.key !== 'Enter' || e.isComposing) return; const s = suggest(); if (s.length) { e.preventDefault(); pick(s[0][0]); } });
+app.addEventListener('submit', e => { e.preventDefault(); const v = $('item').value.trim(); if (!v) return; put('shop', 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), {name: v, amt: '', from: '', at: Date.now(), done: false}); $('item').value = ''; });
+
+/* 설치 단추: 안드로이드 크롬처럼 바로 설치할 수 있을 때만 보인다 */
+let ask = null;
+const showInst = () => { if ($('inst')) $('inst').hidden = !ask; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; showInst(); });
+addEventListener('appinstalled', () => { ask = null; showInst(); });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+drawTimers(); route();
+}
+</script>
+</body>
+</html>
