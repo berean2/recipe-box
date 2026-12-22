@@ -47,7 +47,16 @@ main .body{padding-block:16px}
 .chip .n{color:var(--mute);font-size:13px;margin-left:4px}.chip b{color:var(--red);margin-right:4px}
 #sugg .chip{border-style:dashed}
 .chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
-.status{font-size:14px;color:var(--mute);margin-bottom:12px}
+.status{font-size:14px;color:var(--mute)}
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.view{display:flex;flex:none;background:var(--leaf);border-radius:12px;padding:3px}
+.view button{border:0;background:none;min-height:44px;padding:0 14px;border-radius:9px;font-size:15px;white-space:nowrap}
+.view [aria-pressed=true]{background:var(--card);font-weight:700;color:var(--red)}
+.names{border-top:1px solid var(--line)}
+.names li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.names .name{flex:1;border:0;background:none;text-align:left;min-height:52px;padding:8px 0;font:400 19px/1.3 "Jua",sans-serif}
+.names .name:active{color:var(--red)}
+.names .fav{margin-right:-10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
 .card{position:relative;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px}
 .card:active{background:var(--leaf)}
@@ -218,6 +227,10 @@ const card = r => {
   return `<article class="card"><h3><button class="open" data-open="${esc(r.id)}">${esc(r.title)}</button></h3>${favBtn(r)}${photo(r)}
   <div class="meta"><b>${minTxt(r.prep + r.cook)}</b><span>${esc(r.category)}</span><span>${r.servings}인분</span></div>
   <div class="ing">${tags.map(t => `<span class="${isHit(t) ? 'hit' : ''}">${esc(t)}</span>`).join('')}</div></article>`; };
+/* 목록 보기: 사진 카드 또는 제목만. 고른 보기는 기억한다 */
+let view = load('rb-view', 'card');
+const viewBar = t => `<div class="bar2"><p class="status">${t}</p><div class="view" role="group" aria-label="목록 보기">${[['card', '사진'], ['name', '제목만']].map(([v, n]) => `<button data-view="${v}" aria-pressed="${view === v}">${n}</button>`).join('')}</div></div>`;
+const listing = l => view === 'name' ? `<ul class="names">${l.map(r => `<li><button class="name" data-open="${esc(r.id)}">${esc(r.title)}</button>${favBtn(r)}</li>`).join('')}</ul>` : `<div class="grid">${l.map(card).join('')}</div>`;
 const sorted = () => RECIPES.map((r, n) => [r, n]).sort((a, b) => b[0].added.localeCompare(a[0].added) || a[1] - b[1]).map(x => x[0]);
 
 function homeView() {
@@ -233,13 +246,13 @@ function update() {
   $('clr').hidden = !on;
   $('sugg').innerHTML = suggest().map(([n, c]) => `<button class="chip" data-add="${esc(n)}"><b>+</b>${esc(n)}<span class="n">${c}</span></button>`).join('');
   $('chips').innerHTML = picked().map(n => `<button class="chip" data-chip="${esc(n)}" aria-pressed="true" aria-label="${esc(n)} 빼기">${esc(n)} ✕</button>`).join('');
-  $('res').innerHTML = `<p class="status">${on ? `조건에 맞는 레시피 ${list.length}개` : `전체 레시피 ${list.length}개, 최근 추가순`}</p>` +
-    (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty"><p class="jua">이 조합의 레시피가 아직 없어요</p>Claude에게 “${esc([...picked(), state.q.trim()].filter(Boolean).join(', '))}로 요리 만들어줘”라고 해 보세요.</div>`);
+  $('res').innerHTML = viewBar(on ? `조건에 맞는 레시피 ${list.length}개` : `전체 ${list.length}개, 최근 추가순`) +
+    (list.length ? listing(list) : `<div class="empty"><p class="jua">이 조합의 레시피가 아직 없어요</p>Claude에게 “${esc([...picked(), state.q.trim()].filter(Boolean).join(', '))}로 요리 만들어줘”라고 해 보세요.</div>`);
 }
 function favView() {
   const list = sorted().filter(r => data.favs[r.id]);
   app.innerHTML = `<div class="top"><div class="wrap"><div class="head"><h1>즐겨찾기</h1></div></div></div><div class="wrap body">` +
-    (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty"><p class="jua">아직 비어 있어요</p>레시피의 하트를 누르면 여기에 모여요.</div>`) + `</div>`;
+    (list.length ? viewBar(`즐겨찾기 ${list.length}개`) + listing(list) : `<div class="empty"><p class="jua">아직 비어 있어요</p>레시피의 하트를 누르면 여기에 모여요.</div>`) + `</div>`;
 }
 function shopView() {
   app.innerHTML = `<div class="top"><div class="wrap"><div class="head"><h1>장보기</h1></div>
@@ -348,6 +361,7 @@ document.addEventListener('click', e => {
   if (d.tab) { e.preventDefault(); if (location.hash !== '#' + d.tab) { pos['#' + d.tab] = 0; go(d.tab); } else scrollTo(0, 0); }
   else if (d.fav) put('favs', d.fav, data.favs[d.fav] ? null : {at: Date.now()});
   else if (d.open) go('r-' + d.open);
+  else if (d.view) { view = d.view; store('rb-view', view); cur()[0] === 'fav' ? favView() : update(); app.querySelector(`[data-view="${view}"]`).focus(); }
   else if (d.cook) { sound(); go('c-' + d.cook); }
   else if ('back' in d) back();
   else if (d.add) pick(d.add);
