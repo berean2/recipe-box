@@ -8,6 +8,7 @@ const RECIPES = [
   desc: "노릇하게 구운 두부와 달큰한 양배추를 토마토소스에 조리고, 달걀과 치즈를 올려 촉촉하게 익힌 한 팬 요리. 밥에 얹으면 고기 없이도 든든한 덮밥이 돼요.",
   prep: 8, cook: 25, servings: 3,
   main: ["두부", "양배추", "토마토소스", "달걀", "치즈"],
+  photo: "img/tofu-cabbage-tomato-jorim.jpg",
   ingredients: [
     {name:"두부 (부침용)", amt:300, unit:"g"},
     {name:"양배추", amt:300, unit:"g"},
