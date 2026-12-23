@@ -8,6 +8,7 @@ const RECIPES = [
   desc: "토마토소스에 졸인 밥을 팬에 납작하게 눌러 누룽지처럼 바삭하게 굽고 마늘 새우를 올린 리조또. 남은 리조또를 팬에 지져 먹는 이탈리아 요리 '리조또 알 살토'를 찬밥으로 간단하게 바꿨어요.",
   prep: 10, cook: 35, servings: 3,
   main: ["밥", "토마토소스", "새우", "양파", "달걀"],
+  photo: "img/tomato-nurungji-risotto.jpg",
   ingredients: [
     {name:"밥 (찬밥도 좋아요, 약 600g)", amt:3, unit:"공기"},
     {name:"토마토 파스타 소스", amt:200, unit:"g"},
