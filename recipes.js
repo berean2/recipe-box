@@ -8,6 +8,7 @@ const RECIPES = [
   desc: "비빔간장 소스 한 봉에 잘 익은 김치를 섞어 양념을 만들고, 아삭한 콩나물과 양파, 참치를 올려 비벼 먹는 20분 한 그릇 국수",
   prep: 8, cook: 12, servings: 1,
   main: ["소면", "콩나물", "김치", "참치", "양파"],
+  photo: "img/kongnamul-kimchi-tuna-bibim-guksu.jpg",
   ingredients: [
     {name:"소면", amt:100, unit:"g"},
     {name:"비빔간장 소스 (12g짜리)", amt:1, unit:"봉"},
